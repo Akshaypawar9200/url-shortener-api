@@ -1,0 +1,62 @@
+services:
+  nginx:
+    image: nginx:latest
+    container_name: url-shortner-nginx
+    restart: always
+    ports:
+      - 80:80
+      - 443:443
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./ssl:/nginx/home/ssl
+    command:
+      [
+        '/bin/bash',
+        '-c',
+        "if [ ! -f /nginx/home/ssl/server.key ]; then openssl req -new -newkey rsa:2048 -days 365 -nodes -x509 -keyout /nginx/home/ssl/server.key -out /nginx/home/ssl/server.crt -subj '/CN=global-suppression.test'; fi; nginx -g 'daemon off;'",
+      ]
+
+  url-shortner-postgres:
+    container_name: url-shortner-postgres
+    hostname: url-shortner-postgres
+    image: postgres:13
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - '5431:5432'
+
+  url-shortner-api:
+    image: url-shortner-api
+    container_name: url-shortner-api
+    build:
+      context: .
+      target: development
+    command: npm run dev
+    env_file:
+      - ./.env
+    ports:
+        - '20301:20301'
+        - '9229:9229'
+    volumes:
+        - .:/srv/url-shortner-api
+        - ./.env:/srv/url-shortner-api/.env
+        - url-shortner-api_modules:/srv/url-shortner-api/node_modules
+
+  url-shortner-pgadmin:
+    container_name: url-shortner-pgadmin
+    hostname: url-shortner-pgadmin
+    image: dpage/pgadmin4
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: root
+    depends_on:
+      - url-shortner-postgres
+    ports:
+      - '5050:80'
+
+volumes:
+  url-shortner-api_modules: null
+
+
+    

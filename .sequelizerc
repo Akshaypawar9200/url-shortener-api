@@ -1,0 +1,19 @@
+const path = require('path');
+module.exports = {
+  config: path.resolve(
+    'node_modules',
+    '@Akshaypawar9200/url-shortener-data-model',
+    'config',
+    'db-config.js'
+  ),
+  'seeders-path': path.resolve(
+    'node_modules',
+    '@Akshaypawar9200/url-shortener-data-model',
+    'seeders'
+  ),
+  'migrations-path': path.resolve(
+    'node_modules',
+    '@Akshaypawar9200/url-shortener-data-model',
+    'migrations'
+  ),
+};
