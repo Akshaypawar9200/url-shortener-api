@@ -52,3 +52,4 @@ Add it to `app/configs/settings/base.config.js` and `.env.example`; read via `re
 
 # url-shortener-data-model
 # url-shortener-api
+# url-shortener-api
